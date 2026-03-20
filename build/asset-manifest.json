@@ -1,14 +1,14 @@
 {
   "files": {
     "main.css": "/static/css/main.534b63d2.css",
-    "main.js": "/static/js/main.322a8178.js",
+    "main.js": "/static/js/main.be32f02b.js",
     "static/media/sajislogo.png": "/static/media/sajislogo.299272c25a28799c4221.png",
     "index.html": "/index.html",
     "main.534b63d2.css.map": "/static/css/main.534b63d2.css.map",
-    "main.322a8178.js.map": "/static/js/main.322a8178.js.map"
+    "main.be32f02b.js.map": "/static/js/main.be32f02b.js.map"
   },
   "entrypoints": [
     "static/css/main.534b63d2.css",
-    "static/js/main.322a8178.js"
+    "static/js/main.be32f02b.js"
   ]
 }

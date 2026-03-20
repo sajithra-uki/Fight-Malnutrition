@@ -7,119 +7,191 @@ import logo from '../assets/sajislogo.png'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-
-  const [role, setRole] = useState('user')
-  const [email, setEmail] = useState('')
-  const [pass, setPass] = useState('')
-  const [show, setShow] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [email, setEmail]  = useState('')
+  const [pass, setPass]    = useState('')
+  const [show, setShow]    = useState(false)
+  const [loading, setLoad] = useState(false)
 
   async function submit(e) {
     e.preventDefault()
-    if (!email || !pass) return toast.error('Fill all fields')
-
-    setLoading(true)
+    if (!email.trim()) return toast.error('Please enter your email')
+    if (!pass)         return toast.error('Please enter your password')
+    setLoad(true)
     try {
-      const data = await authAPI.login({ email, password: pass })
-
-      if (role === 'admin' && data.user.role !== 'admin')
-        return toast.error('Not admin account')
-
-      if (role === 'user' && data.user.role === 'admin')
-        return toast.error('Use Admin login')
-
+      const data = await authAPI.login({ email: email.trim(), password: pass })
       localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-
-      toast.success('Welcome ' + data.user.name)
+      localStorage.setItem('user',  JSON.stringify(data.user))
+      window.dispatchEvent(new Event('storage'))
+      toast.success('Welcome, ' + data.user.name + '!')
       navigate(data.user.role === 'admin' ? '/admin' : '/dashboard')
     } catch (err) {
       toast.error(err.message)
     }
-    setLoading(false)
-  }
-
-  const input = {
-    width: '100%',
-    padding: '12px 40px',
-    background: '#111',
-    border: '1px solid #1f1f1f',
-    borderRadius: 8,
-    color: '#fff'
+    setLoad(false)
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: 320, background: '#0a0a0a', padding: 25, borderRadius: 15, border: '1px solid #1a1a1a' }}>
+    <div style={{
+      minHeight: '100vh',
+      background: '#0a0a0a',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '24px 16px',
+      fontFamily: "'Segoe UI', system-ui, sans-serif"
+    }}>
+      <div style={{
+        width: '100%',
+        maxWidth: 380,
+        background: '#141414',
+        borderRadius: 16,
+        padding: '40px 36px',
+        boxShadow: '0 20px 60px rgba(0,0,0,0.4)'
+      }}>
 
-        
-        <div style={{ textAlign: 'center', marginBottom: 20 }}>
-          <img src={logo} alt="" style={{ width: 55, borderRadius: '50%', border: '2px solid #16a34a' }} />
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <img
+            src={logo}
+            alt="SAJIS"
+            style={{
+              width: 70,
+              height: 70,
+              borderRadius: '50%',
+              objectFit: 'cover',
+              marginBottom: 16,
+              boxShadow: '0 4px 16px rgba(22,163,74,0.3)'
+            }}
+          />
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#111', margin: '0 0 6px' }}>
+            Sign in
+          </h1>
+          <p style={{ color: '#9ca3af', fontSize: 13.5, margin: 0 }}>
+            Welcome back to SAJIS
+          </p>
         </div>
 
-      
-        <div style={{ display: 'flex', marginBottom: 20, background: '#111', borderRadius: 8 }}>
-          <button onClick={() => setRole('user')} style={{
-            flex: 1, padding: 10, border: 'none',
-            background: role === 'user' ? '#16a34a' : 'transparent',
-            color: '#fff', cursor: 'pointer'
-          }}>User</button>
+        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-          <button onClick={() => setRole('admin')} style={{
-            flex: 1, padding: 10, border: 'none',
-            background: role === 'admin' ? '#16a34a' : 'transparent',
-            color: '#fff', cursor: 'pointer'
-          }}>Admin</button>
-        </div>
-
-        
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 15 }}>
-          <div style={{ position: 'relative' }}>
-            <Mail size={14} style={{ position: 'absolute', left: 12, top: 14, color: '#555' }} />
-            <input
-              type="email"
-              placeholder="Email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              style={input}
-            />
+          <div>
+            <label style={{
+              display: 'block',
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#374151',
+              marginBottom: 6
+            }}>
+              Email
+            </label>
+            <div style={{ position: 'relative' }}>
+              <Mail size={15} style={{
+                position: 'absolute', left: 13, top: '50%',
+                transform: 'translateY(-50%)', color: '#9ca3af',
+                pointerEvents: 'none'
+              }} />
+              <input
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                style={{
+                  width: '100%',
+                  padding: '11px 14px 11px 40px',
+                  border: '1.5px solid #e5e7eb',
+                  borderRadius: 10,
+                  fontSize: 14,
+                  color: '#f4f2f2',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                  background: '#141313',
+                  transition: 'border-color .15s'
+                }}
+                onFocus={e => e.target.style.borderColor = '#16a34a'}
+                onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+              />
+            </div>
           </div>
 
-          <div style={{ position: 'relative' }}>
-            <Lock size={14} style={{ position: 'absolute', left: 12, top: 14, color: '#555' }} />
-            <input
-              type={show ? 'text' : 'password'}
-              placeholder="Password"
-              value={pass}
-              onChange={e => setPass(e.target.value)}
-              style={input}
-            />
-            <span onClick={() => setShow(!show)} style={{ position: 'absolute', right: 12, top: 14, cursor: 'pointer' }}>
-              {show ? <EyeOff size={14} /> : <Eye size={14} />}
-            </span>
+          <div>
+            <label style={{
+              display: 'block',
+              fontSize: 13,
+              fontWeight: 600,
+              color: '#374151',
+              marginBottom: 6
+            }}>
+              Password
+            </label>
+            <div style={{ position: 'relative' }}>
+              <Lock size={15} style={{
+                position: 'absolute', left: 13, top: '50%',
+                transform: 'translateY(-50%)', color: '#9ca3af',
+                pointerEvents: 'none'
+              }} />
+              <input
+                type={show ? 'text' : 'password'}
+                value={pass}
+                onChange={e => setPass(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                style={{
+                  width: '100%',
+                  padding: '11px 42px 11px 40px',
+                  border: '1.5px solid #e5e7eb',
+                  borderRadius: 10,
+                  fontSize: 14,
+                  color: '#f0eaea',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                  background: '#171616',
+                  transition: 'border-color .15s'
+                }}
+                onFocus={e => e.target.style.borderColor = '#16a34a'}
+                onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+              />
+              <button
+                type="button"
+                onClick={() => setShow(!show)}
+                style={{
+                  position: 'absolute', right: 12, top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none', border: 'none',
+                  cursor: 'pointer', color: '#9ca3af',
+                  display: 'flex', alignItems: 'center', padding: 2
+                }}
+              >
+                {show ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
+            </div>
           </div>
 
-          <button type="submit" disabled={loading} style={{
-            padding: 12,
-            border: 'none',
-            borderRadius: 8,
-            background: '#16a34a',
-            color: '#fff',
-            fontWeight: 700,
-            cursor: 'pointer'
-          }}>
-            {loading ? 'Loading...' : `Login as ${role}`}
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              width: '100%',
+              padding: '13px 0',
+              marginTop: 4,
+              border: 'none',
+              borderRadius: 10,
+              fontSize: 15,
+              fontWeight: 700,
+              cursor: loading ? 'not-allowed' : 'pointer',
+              background: loading ? '#d1fae5' : '#16a34a',
+              color: loading ? '#6ee7b7' : '#fff',
+              transition: 'background .2s'
+            }}
+          >
+            {loading ? 'Signing in…' : 'Sign In'}
           </button>
         </form>
 
-        
-        <div style={{ textAlign: 'center', marginTop: 15 }}>
-          {role === 'user' && (
-            <p style={{ color: '#555' }}>
-              No account? <Link to="/register" style={{ color: '#22c55e' }}>Register</Link>
-            </p>
-          )}
-        </div>
+        <p style={{ textAlign: 'center', marginTop: 22, fontSize: 13.5, color: '#6b7280' }}>
+          Don't have an account?{' '}
+          <Link to="/register" style={{ color: '#16a34a', fontWeight: 700, textDecoration: 'none' }}>
+            Register
+          </Link>
+        </p>
 
       </div>
     </div>
